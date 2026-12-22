@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insightal AI · Voice Analytics Dashboard</title>
+<meta name="description" content="Interactive dashboard for a fictional BFSI voice AI: calls, AI quality, collections and business impact, on synthetic data.">
+<link rel="icon" href="img/logo_mark.png">
+<style>
+:root{--ink:#0B1F44;--sub:#5B6B85;--line:#DCE5F2;--bg:#F3F7FE;--blue:#1E6FE0;--blue2:#7FB0F5;--pale:#EAF2FF;--good:#1BA57A;--bad:#E5484D;--grey:#9AA7BD}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:13px}
+button,select,input{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh;background:linear-gradient(90deg,#fff 229px,var(--line) 229px,var(--line) 230px,var(--bg) 230px)}
+/* sidebar */
+.side{background:#fff;border-right:1px solid var(--line);padding:16px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:8px}
+.brand img{width:36px;height:36px}
+.brand b{display:block;font-size:15px;letter-spacing:.3px}
+.brand span{color:var(--sub);font-size:11px}
+nav{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:12px;line-height:1.25}
+nav a img{width:18px;height:18px;flex:none}
+nav a:hover{background:var(--pale)}
+nav a[aria-current=page]{background:var(--blue);color:#fff;font-weight:600}
+.ft{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+.ft img{width:16px}
+.side label{display:block;font-size:11px;color:var(--sub);margin:0 0 4px 2px}
+.side select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+.side select:focus-visible,.period input:focus-visible,.scn input:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+#reset{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px;cursor:pointer;color:var(--blue);font-weight:600}
+#reset:hover{background:var(--pale)}
+.note{margin-top:auto;color:var(--sub);font-size:11px;line-height:1.45}
+/* main */
+main{min-width:0;padding:0 0 18px}
+.hdr{background:#0B48B0 url(img/bg_header_wave.jpg) center/cover;color:#fff;display:flex;align-items:center;gap:14px;padding:14px 20px;min-height:76px}
+.hdr .ic{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.hdr .ic img{width:26px;height:26px}
+.hdr h1{margin:0;font-size:20px;font-weight:600}
+.hdr p{margin:2px 0 0;font-size:12px;opacity:.85}
+.period{margin-left:auto;background:#fff;color:var(--ink);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column;gap:4px}
+.period span{font-size:10px;color:var(--sub)}
+.period div{display:flex;gap:6px;align-items:center}
+.period input{border:1px solid var(--line);border-radius:6px;padding:3px 5px;font-size:12px;width:128px}
+.wrap{padding:14px 16px 0;display:grid;gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.k{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;min-width:0}
+.k img{width:30px;height:30px;flex:none}
+.k>div,.mini>div{min-width:0}
+.k small{display:block;color:var(--sub);font-size:11px;line-height:1.25}
+.k b{display:block;font-size:20px;font-weight:600;margin-top:2px;white-space:nowrap}
+.amts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:10px}
+.amts div{padding:9px 14px;border-left:1px solid var(--line)}
+.amts div:first-child{border:0}
+.amts small{color:var(--sub);font-size:11px}
+.amts b{display:block;font-size:19px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px 8px;min-width:0}
+.card h2{font-size:13px;font-weight:600;margin:0 0 2px}
+.card .sub{color:var(--sub);font-size:11px;margin:0 0 4px}
+.card svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--sub);margin:2px 0 2px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.empty{color:var(--sub);font-size:12px;padding:40px 0;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-weight:600;text-align:right;color:var(--sub);font-size:11px;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{text-align:right;padding:6px 6px;border-bottom:1px solid #EEF3FA;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:96px}
+tr.tot td{font-weight:600;border-top:1px solid var(--line);border-bottom:0}
+tr[data-f]{cursor:pointer}
+tr[data-f]:hover td{background:var(--pale)}
+.tw{max-height:206px;overflow:auto}
+.panel{background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.panel h2{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 8px}
+.panel h2 img{width:20px}
+.minis{display:flex;gap:8px;flex-wrap:wrap}
+.mini{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;flex:1 1 80px;min-width:0}
+.mini b{display:block;font-size:17px;font-weight:600}
+.mini small{color:var(--sub);font-size:10.5px}
+.panel p{color:var(--sub);font-size:11.5px;line-height:1.45;margin:8px 0 0}
+.sum td:first-child{color:var(--ink)}
+.scn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px}
+.scn label{font-size:11px;color:var(--sub);display:flex;justify-content:space-between}
+.scn label b{color:var(--ink)}
+.scn input{width:100%;accent-color:var(--blue)}
+.mk{cursor:pointer}
+.mk:hover{opacity:.8}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.4;padding:6px 9px;border-radius:6px;z-index:9;display:none;max-width:260px;box-shadow:0 4px 14px rgba(11,31,68,.25)}
+#tip b{font-weight:600}
+footer{color:var(--sub);font-size:11px;line-height:1.5;padding:14px 16px 0}
+footer a{color:var(--blue)}
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.scn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+ .app{grid-template-columns:1fr;background:var(--bg)}
+ .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);gap:10px}
+ nav{flex-direction:row;overflow-x:auto;padding-bottom:10px}
+ nav a{flex:none}
+ .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .note{display:none}
+ .hdr{flex-wrap:wrap}
+ .period{margin-left:0;width:100%}
+ .period input{flex:1;width:auto;min-width:0}
+}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.k{padding:9px 10px;gap:8px}.k img{width:26px;height:26px}.mini{flex-basis:130px}.grid,.amts{grid-template-columns:1fr}.amts div{border-left:0;border-top:1px solid var(--line)}.amts div:first-child{border-top:0}.k b{font-size:18px}.scn{grid-template-columns:1fr}.wrap{padding:12px 10px 0}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+ <div class="brand"><img src="img/logo_mark.png" alt=""><div><b>INSIGHTAL AI</b><span>Voice analytics</span></div></div>
+ <nav id="nav"></nav>
+ <div class="ft"><img src="img/ic_filter.png" alt="">Filters</div>
+ <div class="filters" id="filters"></div>
+ <button id="reset" type="button">Reset filters</button>
+ <div class="note">Synthetic, anonymized data. Insightal AI is a fictional company made for this project.</div>
+</aside>
+<main>
+ <header class="hdr">
+  <div class="ic"><img id="hic" src="img/ic_hdr_grid.png" alt=""></div>
+  <div><h1 id="title"></h1><p id="q"></p></div>
+  <div class="period"><span>Selected period</span><div><input type="date" id="d0" aria-label="From"><input type="date" id="d1" aria-label="To"></div></div>
+ </header>
+ <div class="wrap" id="v"></div>
+ <div class="wrap" id="x"></div>
+ <footer>Built on synthetic, anonymized data: no real customers or companies. Insightal AI is a fictional company. Rates use connected calls unless stated. Calls that never connected have no intent, so intent charts show connected calls only. Measures follow the Power BI model's DAX definitions. Code and data: <a href="https://github.com/tvlswamy27/insightal-ai--bfsi-analytics">GitHub</a>.</footer>
+</main>
+</div>
+<div id="tip" role="tooltip"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

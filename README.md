@@ -4,6 +4,10 @@ Insightal AI is a comprehensive, end-to-end data analytics and machine learning 
 
 ![Status: Complete](https://img.shields.io/badge/Status-Complete-success) ![Domain: BFSI](https://img.shields.io/badge/Domain-BFSI-blue) ![Analytics: Power BI](https://img.shields.io/badge/Analytics-Power_BI-yellow) ![ML: scikit--learn](https://img.shields.io/badge/ML-scikit--learn-orange)
 
+**[Open the live dashboard](https://insightal-live-dashboard.vercel.app)**: the four report pages rebuilt for the web, with no Power BI login needed.
+
+![Executive Overview](web/docs/executive-overview.png)
+
 ## 1. Project Overview
 
 This project analyzes the lifecycle of conversational AI / voice interactions within a BFSI context. It connects raw voice interactions to conversation intelligence, evaluates the customer journey, measures collections outcomes, tracks human escalations, and finally applies predictive analytics to forecast escalation risk. The end goal is to demonstrate the measurable business impact of AI containment and highlight areas requiring human intervention.
@@ -138,6 +142,10 @@ The final implementation features a polished, 4-page Power BI dashboard (1280 ×
 3. **Collections Performance:** *"What business outcome is generated?"* — Campaign success, conversion rates, and outstanding recovery.
 4. **Business Impact & Escalation:** *"Where is human intervention needed and what value is generated?"* — Modeled capacity savings, cost avoidance, and escalation drivers.
 
+The report is in `Insightal_AI_BFSI_Analytics.pbix`, and its editable source (Power BI project format, with the DAX measures in `.tmdl` files) is in `power-bi/`.
+
+A web version of the same four pages is in `web/` and runs at [insightal-live-dashboard.vercel.app](https://insightal-live-dashboard.vercel.app). It repeats the MySQL ETL in pandas and computes each measure as the DAX does, so its totals match the SQL validation results.
+
 ## 11. Key Business KPIs
 
 | Metric | Verified Value |
@@ -249,6 +257,8 @@ insightal-ai--bfsi-analytics/
 ├── artifacts/
 ├── notebooks/
 ├── data/
+├── power-bi/       # Power BI project source (.pbip)
+├── web/            # Live web version of the dashboard
 └── Insightal_AI_BFSI_Analytics.pbix
 ```
 
@@ -264,7 +274,7 @@ To reproduce the project environment locally:
    - `DB_PASSWORD`
 4. Run the ETL and data quality workflows (`run_etl.py`, `scripts/run_data_quality.py`).
 5. Run the ML pipeline sequentially inside the `ml/` directory.
-6. Open `Insightal_AI_BFSI_Analytics.pbix` in Power BI Desktop to view the dashboard.
+6. Open `Insightal_AI_BFSI_Analytics.pbix` in Power BI Desktop to view the dashboard, or open `web/index.html` in a browser.
 
 ## 20. Synthetic Data & Privacy
 
