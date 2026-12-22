@@ -282,6 +282,11 @@ function journey(ix, m) {
 }
 
 function collections(ix, m) {
+  const note = `<div class="pnote"><b>This page covers Loan Collections campaigns only</b> (Q1 and Q2 Collections, ${fInt(C.campaign.filter(k => DATA.campaigns[k - 1][1] === 'Loan Collections').length)} calls). Promises to pay and payments only happen in collections calls, so the other campaign types are left out here.</div>`;
+  if (S.type >= 0 && S.type !== COLL) return note + `<section class="card nodata"><h2>No collections calls for ${esc(TYPES[S.type])}</h2><p>The campaign type filter is set to <b>${esc(TYPES[S.type])}</b>. Those calls aren't collections calls, so this page has nothing to show.</p><p><button type="button" class="btn" data-f="type:${COLL}">Show Loan Collections</button> <button type="button" class="btn ghost" data-f="type:${S.type}">Clear campaign filter</button></p></section>`;
+  return note + collectionsPage(ix, m);
+}
+function collectionsPage(ix, m) {
   const tbl = (g, label, name, f) => {
     const body = [...g].filter(([, a]) => a.paid || a.conv != null).sort((a, b) => b[1].paid - a[1].paid).map(([k, a]) => ({ f: f && f(k), cells: [esc(name(k)), fInrFull(a.paid), fPct(a.conv)] }));
     return table({ head: [label, 'Collected', 'Conversion rate'], body, total: body.length ? { cells: ['Total', fInrFull(m.paid), fPct(m.conv)] } : null });
