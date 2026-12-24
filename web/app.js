@@ -16,7 +16,8 @@ const rMonth = C.day.map(monthOf);
 const COLL = TYPES.indexOf('Loan Collections');
 
 const DEF = { d0: DATA.start, d1: DATA.end, type: -1, bot: -1, seg: -1, intent: 0 };
-const S = Object.assign({}, DEF, { dur: 300, hrs: 6, cost: 50, imp: 0.05 });
+const SCN = { dur: 300, hrs: 6, cost: 40, imp: 0.05 };   // the Power BI model uses ₹50 per call; ₹40 here
+const S = Object.assign({}, DEF, SCN);
 
 // ---------- measures ----------
 const div = (a, b) => (b ? a / b : null);
@@ -341,7 +342,7 @@ function impact(ix, m) {
 const SHOW = { dur: v => v + ' s', hrs: v => v + ' h', cost: v => '₹' + v, imp: v => '+' + Math.round(v * 100) + ' pts' };
 function scenario() {
   const slider = (key, label, min, max, step) => `<div><label for="w-${key}">${label}<b id="o-${key}">${SHOW[key](S[key])}</b></label><input type="range" id="w-${key}" min="${min}" max="${max}" step="${step}" value="${S[key]}" data-show="${key}"></div>`;
-  return card('Scenario assumptions', `<div class="scn">${slider('dur', 'Agent time per call', 0, 600, 10)}${slider('hrs', 'Productive hours per agent a day', 0.5, 12, 0.5)}${slider('cost', 'Cost per agent call', 0, 200, 5)}${slider('imp', 'Containment improvement', 0, 0.5, 0.01)}</div><p class="sub" style="margin-top:8px"><a href="#" id="scn-reset" style="color:var(--blue)">Back to defaults</a></p>`, "The Power BI model's what-if parameters. Defaults: 300 s, 6 h, ₹50, +5 points. FTE assumes 30 working days.");
+  return card('Scenario assumptions', `<div class="scn">${slider('dur', 'Agent time per call', 0, 600, 10)}${slider('hrs', 'Productive hours per agent a day', 0.5, 12, 0.5)}${slider('cost', 'Cost per agent call', 0, 200, 5)}${slider('imp', 'Containment improvement', 0, 0.5, 0.01)}</div><p class="sub" style="margin-top:8px"><a href="#" id="scn-reset" style="color:var(--blue)">Back to defaults</a></p>`, "The Power BI model's what-if parameters. Defaults here: 300 s, 6 h, ₹40 per call (the Power BI model uses ₹50), +5 points. FTE assumes 30 working days.");
 }
 
 // ---------- shell ----------
@@ -380,7 +381,7 @@ document.addEventListener('input', e => {
   S[k] = +e.target.value; $('o-' + k).textContent = SHOW[k](S[k]); update();
 });
 document.addEventListener('click', e => {
-  if (e.target.id === 'scn-reset') { e.preventDefault(); Object.assign(S, { dur: 300, hrs: 6, cost: 50, imp: 0.05 }); render(); return; }
+  if (e.target.id === 'scn-reset') { e.preventDefault(); Object.assign(S, SCN); render(); return; }
   const t = e.target.closest('[data-f]'); if (!t) return;
   const [k, v] = t.dataset.f.split(':');
   S[k] = S[k] === +v ? DEF[k] : +v;
